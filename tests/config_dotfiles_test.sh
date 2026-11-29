@@ -23,7 +23,8 @@ command -v expect >/dev/null || { echo "expect is not installed" >&2; exit 1; }
 failures=0
 passes=0
 sandboxes=()
-trap 'for d in "${sandboxes[@]:-}"; do [ -n "$d" ] && rm -rf "$d"; done' EXIT
+cleanup() { local d; for d in "${sandboxes[@]:-}"; do [ -n "$d" ] && rm -rf "$d"; done; }
+trap cleanup EXIT
 
 pass() { passes=$((passes + 1)); }
 fail() { failures=$((failures + 1)); echo "  ✗ $*"; }
