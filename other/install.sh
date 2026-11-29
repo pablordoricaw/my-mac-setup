@@ -15,8 +15,8 @@ echo "Docker installer needs to be downloaded from docker.com"
 if test -f "$DOWNLOADS_PATH/$DOCKER_INSTALLER_NAME"; then
     echo "Installer found in $DOWNLOADS_PATH/"
 
-    sudo hdiutil attach $DOWNLOADS_PATH/$DOCKER_INSTALLER_NAME
-    sudo /Volumes/Docker/Docker.app/Contents/MacOS/install --accept-license --user=$DOCKER_USERNAME
+    sudo hdiutil attach "$DOWNLOADS_PATH/$DOCKER_INSTALLER_NAME"
+    sudo /Volumes/Docker/Docker.app/Contents/MacOS/install --accept-license --user="$DOCKER_USERNAME"
     sudo hdiutil detach /Volumes/Docker
 
 else

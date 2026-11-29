@@ -4,7 +4,7 @@
 source ./lib/prompt.sh
 
 key_name=github_id_ed25519
-host=*.github.com
+host="*.github.com"
 
 if test "$(gh --version)"
   then
@@ -17,8 +17,8 @@ if test "$(gh --version)"
   fi
 
   echo "🔁 Deleting SSH key locally..."
-  rm ${HOME}/.ssh/${key_name}
-  rm ${HOME}/.ssh/${key_name}.pub
+  rm "${HOME}/.ssh/${key_name}"
+  rm "${HOME}/.ssh/${key_name}.pub"
 
   # Code from Cyrus' comment on https://stackoverflow.com/questions/36110829/how-can-i-remove-a-host-entry-from-an-ssh-config-file
   echo "Removing GitHub entry in ~/.ssh/config..."
@@ -27,8 +27,8 @@ if test "$(gh --version)"
   echo "🔁 Deleting SSH key from your GitHub account..."
   gh ssh-key list
   echo "🆔 Please copy from above & paste below the ID of the SSH key to delete and hit ENTER."
-  read key_id
-  gh ssh-key delete ${key_id}
+  read -r key_id
+  gh ssh-key delete "${key_id}"
 
   echo "⭐ Deleted SSH key!"
 

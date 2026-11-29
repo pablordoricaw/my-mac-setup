@@ -20,6 +20,8 @@ fi
 if [[ $PATH != *"brew"* ]]; then
   echo "📝 Adding Homebrew to PATH..."
   echo '# Set PATH, MANPATH, etc., for Homebrew.' >> "$HOME/.zprofile"
+  # Single quotes on purpose: .zprofile should run brew shellenv at each login.
+  # shellcheck disable=SC2016
   echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
   eval "$(/opt/homebrew/bin/brew shellenv)"
   echo "⭐️ Homebrew is in your PATH. You can now use it!"

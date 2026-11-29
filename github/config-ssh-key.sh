@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 
 key_name=github_id_ed25519
-host=*.github.com
+host="*.github.com"
 
 if test "$(gh --version)"
   then
   echo "🗝️ Generating new SSH key for github.com..."
-  ssh-keygen -t ed25519 -f $HOME/.ssh/${key_name}
+  ssh-keygen -t ed25519 -f "$HOME/.ssh/${key_name}"
 
   echo "🤵‍♂️ Adding your SSH key to the ssh-agent..."
-  echo -e "Host ${host}\n  AddKeysToAgent yes\n  IdentityFile ~/.ssh/${key_name}" >> ${HOME}/.ssh/config
-  ssh-add --apple-use-keychain $HOME/.ssh/${key_name}
+  echo -e "Host ${host}\n  AddKeysToAgent yes\n  IdentityFile ~/.ssh/${key_name}" >> "${HOME}/.ssh/config"
+  ssh-add --apple-use-keychain "$HOME/.ssh/${key_name}"
 
   echo "🔐 Logging in to GitHub over SSH and uploading your key..."
   echo "   When prompted:"

@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 function reset_dock {
   # reset macOS Dock to default settings
   
