@@ -51,19 +51,20 @@ new_sandbox() {
 }
 
 # run_step <answer to the SSH prompt> [profile...]
-# Sources the step from zsh as the installer does, then prints a marker, so
-# STEP_LOG shows whether control came back to the caller.
+# Sources the step from a shell as a caller does, then prints a marker, so
+# STEP_LOG shows whether control came back to the caller. The shell is zsh
+# (sourcing by hand) unless STEP_SHELL=bash (./installer.sh, via its shebang).
 run_step() {
   local answer="$1"; shift
   STEP_LOG="$T/step.log"
   env -u ZDOTDIR -u XDG_DATA_HOME -u XDG_STATE_HOME -u GIT_CONFIG_GLOBAL -u PROFILE \
     HOME="$H" XDG_CONFIG_HOME="$CFG" XDG_CACHE_HOME="$T/cache" GIT_CONFIG_NOSYSTEM=1 \
     DOTFILES_DIR="$DIR" DOTFILES_REPO="$REPO" \
-    ANSWER="$answer" STEP_CWD="$REPO_DIR" \
+    ANSWER="$answer" STEP_CWD="$REPO_DIR" STEP_SHELL="${STEP_SHELL:-zsh -f}" \
     expect -f - -- "$@" >"$STEP_LOG" 2>&1 <<'EOF'
 set timeout 30
 log_user 1
-spawn zsh -f -c {cd "$STEP_CWD" && source ./dotfiles/config-dotfiles.sh "$@"; echo "STEP_""RETURNED rc=$?"} zsh {*}$argv
+spawn {*}$env(STEP_SHELL) -c {cd "$STEP_CWD" && source ./dotfiles/config-dotfiles.sh "$@"; echo "STEP_""RETURNED rc=$?"} caller {*}$argv
 expect {
   "(y/n)" { send -- $env(ANSWER); exp_continue }
   timeout { puts "TIMEOUT"; exit 124 }
@@ -130,6 +131,18 @@ test_ssh_declined() {
   check "declined: nothing cloned or configured" nothing_set_up
 }
 
+test_sourced_from_bash() {
+  echo "▶ sourced from bash (./installer.sh)"
+  new_sandbox
+  STEP_SHELL=bash run_step y work
+  check "bash: cloned into DOTFILES_DIR"       cloned_at "$DIR" || show_log
+  check "bash: profile recorded"               recorded_profile_is work
+  new_sandbox
+  STEP_SHELL=bash run_step n work
+  check "bash declined: control returns"       step_returned_ok || show_log
+  check "bash declined: nothing set up"        nothing_set_up
+}
+
 test_rerun_reuses_clone() {
   echo "▶ re-run with an existing clone"
   new_sandbox
@@ -148,6 +161,7 @@ test_default_profile
 test_unknown_profile
 test_ssh_declined
 test_rerun_reuses_clone
+test_sourced_from_bash
 
 echo ""
 echo "$passes passed, $failures failed"

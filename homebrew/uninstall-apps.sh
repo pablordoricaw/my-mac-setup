@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 
+# shellcheck source=lib/prompt.sh
+source ./lib/prompt.sh
+
 echo "⬇️ Unistalling applications with Homebrew..."
-read -r -q "REPLY?Are you sure you want to proceed? (y/n) ";
-echo "";
+if ! confirm "Are you sure you want to proceed?"; then
+  # skip without killing the calling shell when sourced; exit is for when it is run directly
+  # shellcheck disable=SC2317
+  return 0 2>/dev/null || exit 0
+fi
 
 if test "$(brew --version)" ; then
   brew uninstall --cask nikitabobko/tap/aerospace

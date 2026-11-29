@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# shellcheck source=lib/prompt.sh
+source ./lib/prompt.sh
+
 key_name=github_id_ed25519
 host=*.github.com
 
@@ -7,8 +10,11 @@ if test "$(gh --version)"
   then
 
   echo "🆕 Deleting SSH key..."
-  read -r -q "REPLY?Are you sure you want to proceed? (y/n) ";
-  echo "";
+  if ! confirm "Are you sure you want to proceed?"; then
+    # skip without killing the calling shell when sourced; exit is for when it is run directly
+    # shellcheck disable=SC2317
+    return 0 2>/dev/null || exit 0
+  fi
 
   echo "🔁 Deleting SSH key locally..."
   rm ${HOME}/.ssh/${key_name}

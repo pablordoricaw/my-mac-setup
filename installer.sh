@@ -8,6 +8,8 @@ cd "$parent_path" || exit
 
 # shellcheck source=lib/profile.sh
 source ./lib/profile.sh
+# shellcheck source=lib/prompt.sh
+source ./lib/prompt.sh
 resolve_profile "$1" || exit 1
 
 echo ""
@@ -18,10 +20,7 @@ while IFS= read -r script; do
 done < <(read_list "profiles/${PROFILE}.txt")
 
 echo ""
-read -r -q "REPLY?Proceed with the '${PROFILE}' setup? (y/n) "
-echo ""
-
-if [[ $REPLY =~ ^[Yy]$ ]]; then
+if confirm "Proceed with the '${PROFILE}' setup?"; then
   export RUN_BY_INSTALLER=1
   echo "⚙️  Running scripts..."
   while IFS= read -r script; do
