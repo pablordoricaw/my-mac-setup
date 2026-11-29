@@ -1,3 +1,10 @@
 .DS_Store
 .extra
 .vscode
+
+## Agents
+# Agent tool directories are local-only, including project-level config
+# (e.g. .claude/settings.json, .claude/skills/). Intentionally not shared.
+.claude/
+.codex/
+.isaac/
