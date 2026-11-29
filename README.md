@@ -116,7 +116,20 @@ token), select the `github_id_ed25519.pub` key to upload, and give it a title (e
 
 The [`dotfiles/config-dotfiles.sh`](https://github.com/pablordoricaw/my-mac-setup/blob/main/dotfiles/config-dotfiles.sh) will use `chezmoi` to clone the [dotfiles repo](https://github.com/pablordoricaw/my-macos-dotfiles) and apply them.
 
-**Run it:** `source ./dotfiles/config-dotfiles.sh`
+- **Profile:** the setup profile is handed to chezmoi, so it isn't asked again. chezmoi records it in
+  `~/.config/chezmoi/chezmoi.toml` and uses it to pick the profile's dotfiles.
+- **Clone location:** `~/Documents/Projects/my-macos-dotfiles`. It's both chezmoi's source directory and
+  the checkout you edit, commit and push from; your dotfiles in `$HOME` are symlinks into it. If it's
+  already a checkout, it's reused rather than cloned again.
+- **Overrides:** `DOTFILES_DIR` changes the clone location, and `DOTFILES_REPO` the repo URL (e.g. a
+  fork or a local checkout).
+- Answering "no" to the SSH keys question skips this step; the rest of the installer still runs.
+
+**Run it:** `source ./dotfiles/config-dotfiles.sh work` (profile defaults to `$PROFILE`, then `personal`)
+
+**Test it:** `tests/config_dotfiles_test.sh` runs the step against a scratch home and a local checkout of
+the dotfiles repo (default `../my-macos-dotfiles`, override with `MY_MACOS_DOTFILES_DIR`). It needs
+`chezmoi` and `expect`, and doesn't touch your real `$HOME` or the network.
 
 #### Configure macOS dock icons
 
